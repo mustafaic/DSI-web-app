@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSİ Yazışma Yönetim Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .login-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+        
+        .status-badge {
+            padding: 0.35em 0.65em;
+            font-size: 0.75em;
+            font-weight: 700;
+            border-radius: 0.375rem;
+        }
+        
+        .status-active {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .status-inactive {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .main-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: var(--dark-color);
+            color: white;
+            padding-top: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .content {
+            flex: 1;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1rem;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--primary-color);
+        }
+        
+        .search-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .table thead th {
+            background-color: #f8f9fa;
+            border-top: none;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        .job-row {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .job-row:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .document-direction-in {
+            color: var(--danger-color);
+        }
+        
+        .document-direction-out {
+            color: var(--success-color);
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+        
+        .attachment-item {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dropdown-menu {
+            z-index: 1030;
+        }
+        
+        .sort-dropdown .dropdown-menu {
+            min-width: 200px;
+        }
+        
+        .filter-dropdown .dropdown-menu {
+            min-width: 250px;
+            padding: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar .nav-link span {
+                display: none;
+            }
+            
+            .sidebar .nav-link i {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Giriş Sayfası -->
+    <div id="login-page" class="login-container">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <img src="https://via.placeholder.com/80" alt="Logo" class="mb-3">
+                <h3>DSİ Yazışma Sistemi</h3>
+                <p class="text-muted">Lütfen hesabınıza giriş yapın</p>
+            </div>
+            
+            <form id="login-form">
+                <div class="mb-3">
+                    <label for="email" class="form-label">E-posta</label>
+                    <input type="email" class="form-control" id="email" placeholder="E-posta adresiniz" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Şifre</label>
+                    <input type="password" class="form-control" id="password" placeholder="Şifreniz" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Giriş Yap</button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <a href="#" class="text-decoration-none">Şifremi Unuttum</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ana Uygulama Sayfası -->
+    <div id="app-page" class="d-none">
+        <div class="main-container">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="text-center p-3">
+                    <img src="https://via.placeholder.com/50" alt="Logo" class="rounded-circle">
+                    <h6 class="mt-2">Devlet Su İşleri</h6>
+                </div>
+                
+                <hr class="text-light">
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="fas fa-home me-2"></i>
+                            <span>Ana Sayfa</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-list me-2"></i>
+                            <span>Tüm İşler</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            <span>Raporlar</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-cog me-2"></i>
+                            <span>Ayarlar</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="logout-btn">
+                            <i class="fas fa-sign-out-alt me-2"></i>
+                            <span>Çıkış Yap</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- İçerik Alanı -->
+            <div class="content">
+                <!-- Üst Bilgi -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>İş Listesi</h4>
+                    <div class="d-flex align-items-center">
+                        <span class="me-3" id="user-info">Kullanıcı: user2@example.com (Seviye 2)</span>
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user me-1"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                <li><a class="dropdown-item" href="#">Profil</a></li>
+                                <li><a class="dropdown-item" href="#">Ayarlar</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="logout-btn-2">Çıkış Yap</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Arama ve Filtreleme -->
+                <div class="search-container">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="İş adı, personel adı veya açıklamada ara..." id="search-input">
+                                <button class="btn btn-primary" type="button" id="search-button">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="btn-group me-2">
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="filter-dropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-filter me-1"></i> Filtrele
+                                </button>
+                                <div class="dropdown-menu filter-dropdown" aria-labelledby="filter-dropdown">
+                                    <h6 class="dropdown-header">İş Durumu</h6>
+                                    <div class="px-3 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input filter-checkbox" type="checkbox" value="1" id="filter-active" checked>
+                                            <label class="form-check-label" for="filter-active">
+                                                Devam Ediyor
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input filter-checkbox" type="checkbox" value="0" id="filter-completed" checked>
+                                            <label class="form-check-label" for="filter-completed">
+                                                Bitti
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <h6 class="dropdown-header">Tarih Aralığı</h6>
+                                    <div class="px-3 mb-2">
+                                        <select class="form-select form-select-sm" id="date-filter">
+                                            <option value="all">Tümü</option>
+                                            <option value="week">Son 1 Hafta</option>
+                                            <option value="month">Son 1 Ay</option>
+                                            <option value="year">Son 1 Yıl</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <h6 class="dropdown-header">Personel</h6>
+                                    <div class="px-3 mb-2">
+                                        <select class="form-select form-select-sm" id="user-filter">
+                                            <option value="all">Tümü</option>
+                                            <!-- JavaScript ile doldurulacak -->
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="dropdown-divider"></div>
+                                    <div class="px-3">
+                                        <button class="btn btn-primary btn-sm w-100" id="apply-filters">Uygula</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="btn-group">
+                                <button class="btn btn-outline-secondary dropdown-toggle sort-dropdown" type="button" id="sort-dropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-sort me-1"></i> Sırala
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="sort-dropdown">
+                                    <button class="dropdown-item sort-option" data-sort-by="tarih" data-sort-order="asc">
+                                        <i class="fas fa-sort-amount-down-alt me-2"></i> Tarihe Göre (Artan)
+                                    </button>
+                                    <button class="dropdown-item sort-option" data-sort-by="tarih" data-sort-order="desc">
+                                        <i class="fas fa-sort-amount-down me-2"></i> Tarihe Göre (Azalan)
+                                    </button>
+                                    <button class="dropdown-item sort-option" data-sort-by="guncelleme_tarih" data-sort-order="asc">
+                                        <i class="fas fa-sort-amount-down-alt me-2"></i> Güncelleme Tarihi (Artan)
+                                    </button>
+                                    <button class="dropdown-item sort-option" data-sort-by="guncelleme_tarih" data-sort-order="desc">
+                                        <i class="fas fa-sort-amount-down me-2"></i> Güncelleme Tarihi (Azalan)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-success" id="add-job-btn">
+                            <i class="fas fa-plus me-1"></i> Yeni İş Ekle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- İş Listesi Tablosu -->
+                <div class="table-container">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>İş İsmi</th>
+                                <th>Açıklama</th>
+                                <th>Açılma Tarihi</th>
+                                <th>Açan Personel</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jobs-table-body">
+                            <!-- JavaScript ile doldurulacak -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Sayfalama -->
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center" id="pagination">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" id="prev-page">Önceki</a>
+                            </li>
+                            <li class="page-item active"><a class="page-link" href="#" data-page="1">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#" data-page="2">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#" data-page="3">3</a></li>
+                            <li class="page-item">
+                                <a class="page-link" href="#" id="next-page">Sonraki</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- İş Detay Modal -->
+    <div class="modal fade" id="jobDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="jobDetailTitle">İş Detayı</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <h6 id="jobName">İş Adı: Vatandaş Şikayeti - Çöp Toplama</h6>
+                        <p id="jobDescription">Açıklama: Mahallede çöp toplama saatlerine uyulmaması şikayeti</p>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Açılma Tarihi:</strong> <span id="jobCreatedDate">12.05.2023</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Son Güncelleme:</strong> <span id="jobUpdatedDate">18.05.2023</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Açan Personel:</strong> <span id="jobCreatedBy">Ahmet Yılmaz</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Durum:</strong>
+                            <span class="status-badge status-active" id="jobStatus">Devam Ediyor</span>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Yazışmalar</h5>
+                        <button class="btn btn-sm btn-success d-none" id="add-document-btn">
+                            <i class="fas fa-plus me-1"></i> Yazı Ekle
+                        </button>
+                    </div>
+                    
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>İsim</th>
+                                <th>Açıklama</th>
+                                <th>Tarih</th>
+                                <th>Gönderen</th>
+                                <th>Yön</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documents-table-body">
+                            <!-- JavaScript ile doldurulacak -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Sayfalama -->
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1">Önceki</a>
+                            </li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">Sonraki</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="button" class="btn btn-primary d-none" id="change-status-btn">Durumu Değiştir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yazı Ekleme Modal -->
+    <div class="modal fade" id="addDocumentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Yazı Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="document-form">
+                        <div class="file-upload-area mb-4" id="file-upload-area">
+                            <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                            <p>Dosyayı sürükle ve bırak veya <span class="text-primary">tıklayarak seç</span></p>
+                            <input type="file" class="d-none" id="file-input">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="document-name" class="form-label">Yazı Başlığı</label>
+                            <input type="text" class="form-control" id="document-name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="document-description" class="form-label">Açıklama</label>
+                            <textarea class="form-control" id="document-description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="document-date" class="form-label">Tarih</label>
+                            <input type="date" class="form-control" id="document-date" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Yazı Yönü</label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="document-direction" id="direction-in" value="0" checked>
+                                    <label class="form-check-label" for="direction-in">Gelen</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="document-direction" id="direction-out" value="1">
+                                    <label class="form-check-label" for="direction-out">Giden</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="sender-info">
+                            <h6 class="mb-3">Gönderici Bilgileri</h6>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="sender-type" class="form-label">Gönderen Türü</label>
+                                    <select class="form-select" id="sender-type">
+                                        <option value="1">Dış Kurum</option>
+                                        <option value="2">Kurum İçi</option>
+                                        <option value="3">Şahıs</option>
+                                        <option value="4">Sulama</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="sender-name" class="form-label">İsim</label>
+                                    <input type="text" class="form-control" id="sender-name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="sender-phone" class="form-label">Telefon</label>
+                                    <input type="tel" class="form-control" id="sender-phone">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="sender-email" class="form-label">E-posta</label>
+                                <input type="email" class="form-control" id="sender-email">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="has-attachment">
+                                <label class="form-check-label" for="has-attachment">
+                                    Ek dosya var
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="attachment-section" class="d-none">
+                            <label class="form-label">Ek Dosyalar</label>
+                            <div class="file-upload-area mb-2" id="attachment-upload-area">
+                                <i class="fas fa-paperclip me-1"></i>
+                                <span>Dosya eklemek için tıklayın</span>
+                                <input type="file" class="d-none" id="attachment-input" multiple>
+                            </div>
+                            
+                            <div id="attachments-list">
+                                <!-- Yüklenen dosyalar listelenecek -->
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" id="save-document-btn">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elementleri
+            const loginPage = document.getElementById('login-page');
+            const appPage = document.getElementById('app-page');
+            const loginForm = document.getElementById('login-form');
+            const jobsTableBody = document.getElementById('jobs-table-body');
+            const documentsTableBody = document.getElementById('documents-table-body');
+            const searchInput = document.getElementById('search-input');
+            const searchButton = document.getElementById('search-button');
+            const applyFilters = document.getElementById('apply-filters');
+            const sortOptions = document.querySelectorAll('.sort-option');
+            const filterCheckboxes = document.querySelectorAll('.filter-checkbox');
+            const dateFilter = document.getElementById('date-filter');
+            const userFilter = document.getElementById('user-filter');
+            const addDocumentBtn = document.getElementById('add-document-btn');
+            const changeStatusBtn = document.getElementById('change-status-btn');
+            const jobDetailModal = new bootstrap.Modal(document.getElementById('jobDetailModal'));
+            const addDocumentModal = new bootstrap.Modal(document.getElementById('addDocumentModal'));
+            const directionInRadio = document.getElementById('direction-in');
+            const directionOutRadio = document.getElementById('direction-out');
+            const senderInfo = document.getElementById('sender-info');
+            const hasAttachment = document.getElementById('has-attachment');
+            const attachmentSection = document.getElementById('attachment-section');
+            const fileUploadArea = document.getElementById('file-upload-area');
+            const fileInput = document.getElementById('file-input');
+            const attachmentUploadArea = document.getElementById('attachment-upload-area');
+            const attachmentInput = document.getElementById('attachment-input');
+            const prevPage = document.getElementById('prev-page');
+            const nextPage = document.getElementById('next-page');
+            const pagination = document.getElementById('pagination');
+            
+            // Kullanıcı bilgisi
+            let currentUser = null;
+            let currentPage = 1;
+            const itemsPerPage = 5;
+            let filteredJobs = [];
+            let currentSort = { by: 'tarih', order: 'desc' };
+            let currentFilters = {
+                status: ['0', '1'],
+                date: 'all',
+                user: 'all',
+                search: ''
+            };
+            let currentJobId = null;
+            
+            // Sayfa yüklendiğinde API'den işleri çek
+            fetchJobs();
+            
+            // API'den işleri çekme
+            async function fetchJobs() {
+                try {
+                    const response = await fetch('/api/jobs');
+                    const jobs = await response.json();
+                    
+                    // Kullanıcı listesini doldur
+                    populateUserFilter(jobs);
+                    
+                    // Filtrele ve sırala
+                    filteredJobs = [...jobs];
+                    applyFilterAndSort();
+                } catch (error) {
+                    console.error('İşler yüklenirken hata oluştu:', error);
+                }
+            }
+            
+            // Kullanıcı filtreleme dropdown'unu doldur
+            function populateUserFilter(jobs) {
+                const users = [...new Set(jobs.map(job => job.personel))];
+                userFilter.innerHTML = '<option value="all">Tümü</option>';
+                
+                users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user;
+                    option.textContent = user;
+                    userFilter.appendChild(option);
+                });
+            }
+            
+            // Giriş formu işleme
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                try {
+                    const response = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ email, password })
+                    });
+                    
+                    if (response.ok) {
+                        const userData = await response.json();
+                        currentUser = userData;
+                        
+                        // Kullanıcı bilgisini göster
+                        document.getElementById('user-info').textContent = `Kullanıcı: ${userData.isim} (Seviye ${userData.yetki})`;
+                        
+                        // Yetki kontrolü - 2 ve 3. seviye kullanıcılar için ekle butonunu göster
+                        if (userData.yetki > 1) {
+                            document.getElementById('add-document-btn').classList.remove('d-none');
+                            document.getElementById('change-status-btn').classList.remove('d-none');
+                            document.getElementById('add-job-btn').classList.remove('d-none');
+                        }
+                        
+                        // Sayfaları değiştir
+                        loginPage.classList.add('d-none');
+                        appPage.classList.remove('d-none');
+                        
+                        // İş listesini yenile
+                        fetchJobs();
+                    } else {
+                        alert('Giriş başarısız. Lütfen bilgilerinizi kontrol edin.');
+                    }
+                } catch (error) {
+                    console.error('Giriş sırasında hata oluştu:', error);
+                    alert('Giriş sırasında bir hata oluştu.');
+                }
+            });
+            
+            // Çıkış butonları
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            document.getElementById('logout-btn-2').addEventListener('click', logout);
+            
+            function logout() {
+                currentUser = null;
+                appPage.classList.add('d-none');
+                loginPage.classList.remove('d-none');
+                loginForm.reset();
+            }
+            
+            // Arama işlevi
+            searchButton.addEventListener('click', performSearch);
+            searchInput.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            function performSearch() {
+                currentFilters.search = searchInput.value.toLowerCase();
+                applyFilterAndSort();
+            }
+            
+            // Filtre uygula butonu
+            applyFilters.addEventListener('click', function() {
+                // Durum filtrelerini al
+                const statusFilters = [];
+                filterCheckboxes.forEach(checkbox => {
+                    if (checkbox.checked) {
+                        statusFilters.push(checkbox.value);
+                    }
+                });
+                
+                currentFilters.status = statusFilters;
+                currentFilters.date = dateFilter.value;
+                currentFilters.user = userFilter.value;
+                
+                applyFilterAndSort();
+                
+                // Dropdown'u kapat
+                const filterDropdown = document.getElementById('filter-dropdown');
+                bootstrap.Dropdown.getInstance(filterDropdown).hide();
+            });
+            
+            // Sıralama seçenekleri
+            sortOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const sortBy = this.dataset.sortBy;
+                    const sortOrder = this.dataset.sortOrder;
+                    
+                    currentSort.by = sortBy;
+                    currentSort.order = sortOrder;
+                    
+                    applyFilterAndSort();
+                    
+                    // Dropdown'u kapat
+                    const sortDropdown = document.getElementById('sort-dropdown');
+                    bootstrap.Dropdown.getInstance(sortDropdown).hide();
+                });
+            });
+            
+            // Filtrele ve sırala fonksiyonu
+            function applyFilterAndSort() {
+                // Filtreleme
+                filteredJobs = filteredJobs.filter(job => {
+                    // Durum filtresi
+                    if (!currentFilters.status.includes(job.durum.toString())) {
+                        return false;
+                    }
+                    
+                    // Tarih filtresi
+                    if (currentFilters.date !== 'all') {
+                        const jobDate = new Date(job.tarih);
+                        const now = new Date();
+                        let diffTime, diffDays;
+                        
+                        switch (currentFilters.date) {
+                            case 'week':
+                                diffTime = now.getTime() - jobDate.getTime();
+                                diffDays = diffTime / (1000 * 3600 * 24);
+                                if (diffDays > 7) return false;
+                                break;
+                            case 'month':
+                                diffTime = now.getTime() - jobDate.getTime();
+                                diffDays = diffTime / (1000 * 3600 * 24);
+                                if (diffDays > 30) return false;
+                                break;
+                            case 'year':
+                                diffTime = now.getTime() - jobDate.getTime();
+                                diffDays = diffTime / (1000 * 3600 * 24);
+                                if (diffDays > 365) return false;
+                                break;
+                        }
+                    }
+                    
+                    // Kullanıcı filtresi
+                    if (currentFilters.user !== 'all' && job.personel !== currentFilters.user) {
+                        return false;
+                    }
+                    
+                    // Arama filtresi
+                    if (currentFilters.search) {
+                        const searchTerm = currentFilters.search;
+                        if (!job.baslik.toLowerCase().includes(searchTerm) &&
+                            !job.aciklama.toLowerCase().includes(searchTerm) &&
+                            !job.personel.toLowerCase().includes(searchTerm)) {
+                            return false;
+                        }
+                    }
+                    
+                    return true;
+                });
+                
+                // Sıralama
+                filteredJobs.sort((a, b) => {
+                    let compareA, compareB;
+                    
+                    if (currentSort.by === 'tarih') {
+                        compareA = new Date(a.tarih);
+                        compareB = new Date(b.tarih);
+                    } else {
+                        compareA = new Date(a.guncelleme_tarih);
+                        compareB = new Date(b.guncelleme_tarih);
+                    }
+                    
+                    if (currentSort.order === 'asc') {
+                        return compareA - compareB;
+                    } else {
+                        return compareB - compareA;
+                    }
+                });
+                
+                // Sayfalama
+                currentPage = 1;
+                updateJobsTable();
+                updatePagination();
+            }
+            
+            // İş listesini güncelle
+            function updateJobsTable() {
+                jobsTableBody.innerHTML = '';
+                
+                const startIndex = (currentPage - 1) * itemsPerPage;
+                const endIndex = Math.min(startIndex + itemsPerPage, filteredJobs.length);
+                
+                for (let i = startIndex; i < endIndex; i++) {
+                    const job = filteredJobs[i];
+                    const row = document.createElement('tr');
+                    row.className = 'job-row';
+                    row.innerHTML = `
+                        <td>${i + 1}</td>
+                        <td>${job.baslik}</td>
+                        <td>${job.aciklama}</td>
+                        <td>${formatDate(job.tarih)}</td>
+                        <td>${job.personel}</td>
+                        <td>
+                            <span class="status-badge ${job.durum == 1 ? 'status-active' : 'status-inactive'}">
+                                ${job.durum == 1 ? 'Devam Ediyor' : 'Bitti'}
+                            </span>
+                        </td>
+                    `;
+                    
+                    row.addEventListener('click', function() {
+                        showJobDetail(job);
+                    });
+                    
+                    jobsTableBody.appendChild(row);
+                }
+                
+                // Eğer filtreleme sonucu iş yoksa
+                if (filteredJobs.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td colspan="6" class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-2"></i>
+                            <p class="text-muted">Hiç iş bulunamadı</p>
+                        </td>
+                    `;
+                    jobsTableBody.appendChild(row);
+                }
+            }
+            
+            // Tarih formatlama
+            function formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('tr-TR');
+            }
+            
+            // Sayfalama güncelleme
+            function updatePagination() {
+                const totalPages = Math.ceil(filteredJobs.length / itemsPerPage);
+                
+                // Önceki sayfa butonunu güncelle
+                if (currentPage === 1) {
+                    prevPage.parentElement.classList.add('disabled');
+                } else {
+                    prevPage.parentElement.classList.remove('disabled');
+                }
+                
+                // Sonraki sayfa butonunu güncelle
+                if (currentPage === totalPages || totalPages === 0) {
+                    nextPage.parentElement.classList.add('disabled');
+                } else {
+                    nextPage.parentElement.classList.remove('disabled');
+                }
+                
+                // Sayfa numaralarını güncelle
+                const pageItems = pagination.querySelectorAll('.page-item:not(:first-child):not(:last-child)');
+                pageItems.forEach(item => item.remove());
+                
+                // Yeni sayfa numaralarını ekle
+                let startPage = Math.max(1, currentPage - 1);
+                let endPage = Math.min(totalPages, startPage + 2);
+                
+                if (endPage - startPage < 2) {
+                    startPage = Math.max(1, endPage - 2);
+                }
+                
+                for (let i = startPage; i <= endPage; i++) {
+                    const pageItem = document.createElement('li');
+                    pageItem.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                    pageItem.innerHTML = `<a class="page-link" href="#" data-page="${i}">${i}</a>`;
+                    
+                    pageItem.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        currentPage = parseInt(this.querySelector('.page-link').dataset.page);
+                        updateJobsTable();
+                        updatePagination();
+                    });
+                    
+                    pagination.insertBefore(pageItem, nextPage.parentElement);
+                }
+            }
+            
+            // Sayfa değiştirme olayları
+            prevPage.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (currentPage > 1) {
+                    currentPage--;
+                    updateJobsTable();
+                    updatePagination();
+                }
+            });
+            
+            nextPage.addEventListener('click', function(e) {
+                e.preventDefault();
+                const totalPages = Math.ceil(filteredJobs.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    updateJobsTable();
+                    updatePagination();
+                }
+            });
+            
+            // İş ekleme butonu
+            document.getElementById('add-job-btn').addEventListener('click', function() {
+                // Yeni iş ekleme formunu aç
+                alert('Çalışmıyo');
+            });
+            
+            // İş detaylarını göster
+            async function showJobDetail(job) {
+                currentJobId = job.id;
+                
+                document.getElementById('jobDetailTitle').textContent = job.baslik;
+                document.getElementById('jobName').textContent = `İş Adı: ${job.baslik}`;
+                document.getElementById('jobDescription').textContent = `Açıklama: ${job.aciklama}`;
+                document.getElementById('jobCreatedDate').textContent = formatDate(job.tarih);
+                document.getElementById('jobUpdatedDate').textContent = formatDate(job.guncelleme_tarih);
+                document.getElementById('jobCreatedBy').textContent = job.personel;
+                
+                const statusBadge = document.getElementById('jobStatus');
+                statusBadge.textContent = job.durum == 1 ? 'Devam Ediyor' : 'Bitti';
+                statusBadge.className = `status-badge ${job.durum == 1 ? 'status-active' : 'status-inactive'}`;
+                
+                try {
+                    // API'den yazışmaları çek
+                    const response = await fetch(`/api/documents/${job.id}`);
+                    const documents = await response.json();
+                    
+                    // Yazışmaları doldur
+                    populateDocumentsTable(documents);
+                } catch (error) {
+                    console.error('Yazışmalar yüklenirken hata oluştu:', error);
+                }
+                
+                jobDetailModal.show();
+            }
+            
+            // Yazışma tablosunu doldur
+            function populateDocumentsTable(docsData) {
+                documentsTableBody.innerHTML = '';
+                
+                docsData.forEach(doc => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${doc.baslik}</td>
+                        <td>${doc.aciklama}</td>
+                        <td>${formatDate(doc.tarih)}</td>
+                        <td>${doc.gonderen_isim || 'Belirtilmemiş'}</td>
+                        <td>
+                            <i class="fas fa-arrow-${doc.yon == 0 ? 'down document-direction-in' : 'up document-direction-out'}"></i>
+                        </td>
+                    `;
+                    
+                    row.addEventListener('click', function() {
+                        showDocumentDetail(doc);
+                    });
+                    
+                    documentsTableBody.appendChild(row);
+                });
+            }
+            
+            // Yazı detayını göster
+            function showDocumentDetail(doc) {
+                alert(`Yazı detayı: ${doc.baslik}\nAçıklama: ${doc.aciklama}\nTarih: ${formatDate(doc.tarih)}`);
+            }
+            
+            // Yazı ekleme butonu
+            addDocumentBtn.addEventListener('click', function() {
+                addDocumentModal.show();
+            });
+            
+            // Durum değiştirme butonu
+            changeStatusBtn.addEventListener('click', async function() {
+                try {
+                    const jobElement = filteredJobs.find(job => job.id === currentJobId);
+                    const newStatus = jobElement.durum == 1 ? 0 : 1;
+                    
+                    const response = await fetch(`/api/jobs/${currentJobId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ durum: newStatus })
+                    });
+                    
+                    if (response.ok) {
+                        // Başarılıysa sayfayı yenile
+                        fetchJobs();
+                        jobDetailModal.hide();
+                        alert('İş durumu güncellendi.');
+                    } else {
+                        alert('İş durumu güncellenirken hata oluştu.');
+                    }
+                } catch (error) {
+                    console.error('Durum güncelleme hatası:', error);
+                    alert('İş durumu güncellenirken bir hata oluştu.');
+                }
+            });
+            
+            // Yazı yönü değişikliği
+            directionInRadio.addEventListener('change', toggleSenderInfo);
+            directionOutRadio.addEventListener('change', toggleSenderInfo);
+            
+            function toggleSenderInfo() {
+                if (directionInRadio.checked) {
+                    senderInfo.classList.remove('d-none');
+                } else {
+                    senderInfo.classList.add('d-none');
+                }
+            }
+            
+            // Ek dosya seçeneği
+            hasAttachment.addEventListener('change', function() {
+                if (hasAttachment.checked) {
+                    attachmentSection.classList.remove('d-none');
+                } else {
+                    attachmentSection.classList.add('d-none');
+                }
+            });
+            
+            // Dosya yükleme alanı
+            fileUploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            attachmentUploadArea.addEventListener('click', function() {
+                attachmentInput.click();
+            });
+            
+            // Yazı kaydetme butonu
+            document.getElementById('save-document-btn').addEventListener('click', async function() {
+                const formData = new FormData();
+                
+                // Form verilerini topla
+                formData.append('baslik', document.getElementById('document-name').value);
+                formData.append('aciklama', document.getElementById('document-description').value);
+                formData.append('tarih', document.getElementById('document-date').value);
+                formData.append('is_id', currentJobId);
+                formData.append('yon', document.querySelector('input[name="document-direction"]:checked').value);
+                
+                // Gelen yazı ise gönderici bilgilerini ekle
+                if (directionInRadio.checked) {
+                    formData.append('gonderen_tip', document.getElementById('sender-type').value);
+                    formData.append('gonderen_isim', document.getElementById('sender-name').value);
+                    formData.append('gonderen_telefon', document.getElementById('sender-phone').value);
+                    formData.append('gonderen_eposta', document.getElementById('sender-email').value);
+                }
+                
+                // Dosya ekleri
+                if (hasAttachment.checked && attachmentInput.files.length > 0) {
+                    for (let i = 0; i < attachmentInput.files.length; i++) {
+                        formData.append('ekler', attachmentInput.files[i]);
+                    }
+                }
+                
+                try {
+                    const response = await fetch('/api/documents', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (response.ok) {
+                        alert('Yazı başarıyla eklendi.');
+                        addDocumentModal.hide();
+                        
+                        // Yazışmaları yenile
+                        const docsResponse = await fetch(`/api/documents/${currentJobId}`);
+                        const documents = await docsResponse.json();
+                        populateDocumentsTable(documents);
+                    } else {
+                        alert('Yazı eklenirken hata oluştu.');
+                    }
+                } catch (error) {
+                    console.error('Yazı ekleme hatası:', error);
+                    alert('Yazı eklenirken bir hata oluştu.');
+                }
+            });
+            
+            // Sayfa yüklendiğinde sender info durumunu ayarla
+            toggleSenderInfo();
+        });
+    </script>
+</body>
+</html>
